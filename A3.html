@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Gateway Verification</title>
+    <style>
+        :root {
+            --bg-base: #0f111a;
+            --panel-bg: #1a1d2d;
+            --accent-blue: #38bdf8;
+            --accent-green: #34d399;
+            --accent-red: #f87171;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border-line: rgba(56, 189, 248, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            background-image: radial-gradient(circle at 50% -20%, #1e293b, transparent 60%);
+        }
+
+        .gateway-container {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-line);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            overflow: hidden;
+        }
+
+        .input-section {
+            padding: 3rem;
+            border-right: 1px solid var(--border-line);
+            position: relative;
+        }
+
+        .input-section::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 1px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--accent-blue), transparent);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .mail-icon {
+            position: absolute;
+            left: 1rem;
+            font-size: 1.2rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: #131522;
+            border: 1px solid #2d3142;
+            color: var(--text-main);
+            padding: 1rem 1rem 1rem 3rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.15);
+        }
+
+        .btn-verify {
+            width: 100%;
+            background: linear-gradient(135deg, #0ea5e9, #2563eb);
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-verify:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .dashboard-section {
+            padding: 3rem;
+            background: rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .status-display {
+            background: #131522;
+            border: 1px solid #2d3142;
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            transition: all 0.4s ease;
+        }
+
+        .status-display.valid {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 30px rgba(52, 211, 153, 0.1);
+        }
+
+        .status-display.invalid {
+            border-color: var(--accent-red);
+            box-shadow: 0 0 30px rgba(248, 113, 113, 0.1);
+        }
+
+        .status-title {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+        }
+
+        .status-result {
+            font-size: 3rem;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        .valid .status-result { color: var(--accent-green); }
+        .invalid .status-result { color: var(--accent-red); }
+
+        .meta-data {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            margin-top: 1rem;
+            font-family: monospace;
+        }
+
+        .history-panel {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-title {
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .history-list {
+            list-style: none;
+            overflow-y: auto;
+            max-height: 200px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .history-list::-webkit-scrollbar { width: 4px; }
+        .history-list::-webkit-scrollbar-thumb { background: #2d3142; border-radius: 4px; }
+
+        .history-item {
+            background: #131522;
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            border-left: 3px solid transparent;
+        }
+
+        .history-item.is-true { border-left-color: var(--accent-green); }
+        .history-item.is-false { border-left-color: var(--accent-red); }
+
+        .item-email {
+            font-family: monospace;
+            color: var(--text-main);
+        }
+
+        @media (max-width: 768px) {
+            .gateway-container { grid-template-columns: 1fr; }
+            .input-section { border-right: none; border-bottom: 1px solid var(--border-line); }
+            .input-section::after { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gateway-container">
+        <div class="input-section">
+            <div class="header">
+                <h1>Syntax Validator</h1>
+                <p>RegExp Identity Protocol</p>
+            </div>
+
+            <div class="form-group">
+                <label>Target Email Address</label>
+                <div class="input-wrapper">
+                    <span class="mail-icon">📧</span>
+                    <input type="text" id="email-input" placeholder="Masukkan struktur email..." autocomplete="off">
+                </div>
+            </div>
+
+            <button class="btn-verify" id="btn-validate">Inisiasi Validasi RegExp</button>
+
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn-verify" style="background: transparent; border: 1px solid #2d3142; padding: 0.5rem; font-size: 0.75rem;" onclick="document.getElementById('email-input').value='example@example.com'">Test: example@example.com</button>
+                <button class="btn-verify" style="background: transparent; border: 1px solid #2d3142; padding: 0.5rem; font-size: 0.75rem;" onclick="document.getElementById('email-input').value='example.com'">Test: example.com</button>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <div class="status-display" id="status-card">
+                <div class="status-title">Boolean Output</div>
+                <div class="status-result" id="output-boolean">WAIT</div>
+                <div class="meta-data" id="output-meta">Menunggu input string</div>
+            </div>
+
+            <div class="history-panel">
+                <div class="history-title">
+                    <span>Validation Ledger</span>
+                    <span id="domain-counter">Unique Domains: 0</span>
+                </div>
+                <ul class="history-list" id="history-container"></ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const validateEmail = function(email) {
+            const regexPattern = new RegExp("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+            return regexPattern.test(email);
+        };
+
+        const SecurityCore = (function() {
+            const requestMap = new Map();
+            const uniqueDomainSet = new Set();
+            let transactionId = 0;
+
+            const extractProvider = function(mailString) {
+                if (!mailString.includes('@')) {
+                    return "MALFORMED_STRING";
+                }
+                
+                let domainPart = mailString.split('@')[1].toLowerCase();
+                let providerCategory = "";
+
+                switch(true) {
+                    case domainPart.includes('gmail.com'):
+                        providerCategory = "Google Mail Services";
+                        break;
+                    case domainPart.includes('yahoo.com'):
+                        providerCategory = "Yahoo Network";
+                        break;
+                    case domainPart.includes('ac.id'):
+                        providerCategory = "Indonesian Academic Institution";
+                        break;
+                    case domainPart.includes('co.id'):
+                        providerCategory = "Indonesian Corporate";
+                        break;
+                    default:
+                        providerCategory = "Generic / Custom Domain";
+                }
+                return providerCategory;
+            };
+
+            return {
+                executeScan: function(targetEmail) {
+                    transactionId++;
+                    let timeStamp = new Date().toLocaleTimeString();
+                    
+                    let verificationResult = validateEmail(targetEmail);
+                    let providerData = verificationResult ? extractProvider(targetEmail) : "INVALID_SYNTAX";
+
+                    if (verificationResult) {
+                        let extractedDomain = targetEmail.split('@')[1].toLowerCase();
+                        uniqueDomainSet.add(extractedDomain);
+                    }
+
+                    let payload = {
+                        string: targetEmail,
+                        status: verificationResult,
+                        provider: providerData,
+                        time: timeStamp
+                    };
+
+                    requestMap.set(`TRX-${transactionId}`, payload);
+
+                    return {
+                        currentResult: verificationResult,
+                        meta: providerData,
+                        history: Array.from(requestMap.values()),
+                        domainCount: uniqueDomainSet.size
+                    };
+                }
+            };
+        })();
+
+        const inputField = document.getElementById('email-input');
+        const btnValidate = document.getElementById('btn-validate');
+        const statusCard = document.getElementById('status-card');
+        const outputBoolean = document.getElementById('output-boolean');
+        const outputMeta = document.getElementById('output-meta');
+        const historyContainer = document.getElementById('history-container');
+        const domainCounter = document.getElementById('domain-counter');
+
+        const renderLedger = function(historyArray) {
+            historyContainer.innerHTML = '';
+            let reversedData = [...historyArray].reverse();
+
+            for (let i = 0; i < reversedData.length; i++) {
+                let item = reversedData[i];
+                let li = document.createElement('li');
+                let statusClass = item.status ? 'is-true' : 'is-false';
+                
+                li.className = `history-item ${statusClass}`;
+                li.innerHTML = `
+                    <span class="item-email">${item.string}</span>
+                    <span style="color: var(--text-dim)">${item.time}</span>
+                `;
+                historyContainer.appendChild(li);
+            }
+        };
+
+        const updateDashboard = function(responseObj) {
+            let isValid = responseObj.currentResult;
+            
+            statusCard.className = isValid ? 'status-display valid' : 'status-display invalid';
+            outputBoolean.textContent = isValid ? 'true' : 'false';
+            
+            outputMeta.textContent = isValid 
+                ? `Provider Detected: ${responseObj.meta}` 
+                : "Error: RegExp test failed";
+
+            domainCounter.textContent = `Unique Domains: ${responseObj.domainCount}`;
+            
+            renderLedger(responseObj.history);
+        };
+
+        btnValidate.addEventListener('click', function() {
+            let rawString = inputField.value.trim();
+            if (rawString !== "") {
+                let engineResponse = SecurityCore.executeScan(rawString);
+                updateDashboard(engineResponse);
+            } else {
+                outputBoolean.textContent = "NULL";
+                outputMeta.textContent = "Input string cannot be empty";
+                statusCard.className = 'status-display';
+            }
+        });
+
+        inputField.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                btnValidate.click();
+            }
+        });
+    </script>
+</body>
+</html>
